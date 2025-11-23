@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Grind Café</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font only -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Configure Tailwind with a Warm, Dark Palette (Black/Yellow) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-dark': '#25211e', // Deep Coffee Black
+                        'brand-text': '#44403c', // Dark Gray for body copy
+                        'brand-accent': '#f59e0b', // Bright Amber/Gold
+                        'brand-light': '#fcfcf5', // Warm Off-White/Paper
+                        'brand-green': '#006241', // Deep Starbucks-like green for contrast
+                        'gifting-dark': '#4a4a4a', // Dark Gray for Gifting copy
+                        'gifting-light': '#f7f7f7', // Light background for Gifting cards
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'], // Only Inter
+                    }
+                }
+            }
+        }
+    </script>
+
+</head>
+<body class="bg-brand-light font-sans text-brand-text">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-brand-light shadow-md">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="py-4 flex items-center justify-between">
+                <!-- 1. Logo & Primary Links (Left/Center) -->
+                <div class="flex items-center space-x-6 md:space-x-8">
+                    <!-- Logo (Clickable to reset view) -->
+                    <div id="logo-button" class="text-3xl font-extrabold text-brand-dark tracking-tighter cursor-pointer">
+                        <span class="text-brand-accent">d</span>
+                        <span class="hidden sm:inline">aily</span>
+                        <span class="text-brand-dark">grind.</span>
+                    </div>
+
+                    <!-- Desktop Links (Hidden on small screens) -->
+                    <div class="hidden lg:flex space-x-8 items-center">
+                        <a href="#" class="nav-link">Home</a>
+                        <div class="relative">
+                            <!-- Order Button opens menu directly -->
+                            <button data-action="open-menu" id="desktop-order-button" class="nav-link active-link flex items-center">
+                                Order
+                                <!-- Cart Badge -->
+                                <span id="cart-badge" class="absolute -top-1 -right-4 inline-flex items-center justify-center h-4 w-4 text-xs font-bold leading-none text-white bg-brand-green rounded-full opacity-0 transition-opacity duration-300">
+                                    0
+                                </span>
+                            </button>
+                        </div>
+                        <a href="#story" class="nav-link">Our Craft</a>
+                        <a href="#contact" class="nav-link">Locations</a>
+                    </div>
+                </div>
+
+                <!-- 2. Search & Auth (Right) -->
+                <div class="flex items-center space-x-4">
+                    <!-- Search Bar (Visible on desktop) -->
+                    <div class="hidden md:block relative w-64">
+                        <input type="text" placeholder="Looking for something specific?" class="w-full pl-10 pr-4 py-2 text-sm bg-gray-100 border border-transparent rounded-full focus:ring-1 focus:ring-brand-accent focus:border-brand-accent transition duration-200 text-brand-text placeholder-gray-500">
+                        <!-- Search Icon -->
+                        <svg class="w-4 h-4 text-brand-text absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    
+                    <!-- Auth/Profile Icon/Button -->
+                    <button id="dynamic-auth-button" class="p-2 border border-brand-dark/20 rounded-full hover:bg-stone-100 transition duration-300 flex items-center justify-center text-brand-dark">
+                        <!-- Default User Icon -->
+                        <svg id="auth-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        <!-- Text label for logged-in state (hidden by default) -->
+                        <span id="auth-text" class="hidden text-sm font-medium ml-2">Login</span>
+                    </button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="menu-button" class="lg:hidden p-2 rounded-md hover:bg-stone-200 transition duration-300">
+                        <svg class="w-6 h-6 text-brand-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </nav>
+            
+            <!-- Mobile Menu Drawer (Hidden by default, includes search and all links) -->
+            <div id="mobile-menu" class="hidden lg:hidden bg-brand-light pb-4">
+                <!-- Mobile Search Bar -->
+                <div class="relative w-full mb-4">
+                    <input type="text" placeholder="Looking for something specific?" class="w-full pl-10 pr-4 py-2 text-sm bg-gray-100 border border-transparent rounded-full focus:ring-1 focus:ring-brand-accent focus:border-brand-accent transition duration-200 text-brand-text placeholder-gray-500">
+                    <svg class="w-4 h-4 text-brand-text absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <!-- Mobile Links -->
+                <a href="#" class="mobile-nav-link border-t">Home</a>
+                <!-- Mobile Order Button opens menu directly -->
+                <button data-action="open-menu" id="mobile-order-button" class="mobile-nav-link active-mobile-link">Order</button>
+                <a href="#story" class="mobile-nav-link border-t">Our Craft</a>
+                <a href="#contact" class="mobile-nav-link border-t">Locations</a>
+                <button id="mobile-auth-button" class="mobile-nav-link border-t">Login / Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section (Content Toggled by JS) -->
+    <section id="hero-section" class="h-[70vh] flex items-center justify-center relative shadow-inner">
+        
+        <!-- Default Cafe Hero Content (Visible by default) -->
+        <div id="cafe-hero-content" class="hero-bg absolute inset-0 bg-brand-dark bg-opacity-30 flex items-center justify-center">
+            <div class="text-center relative z-10 p-4 max-w-4xl mx-auto">
+                <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('https://preprodtsbstorage.blob.core.windows.net/cms/uploads/ICW_Live_Event_Day5_41f11ca3d2.jpg');"></div>
+                <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white leading-tight mb-4 tracking-tight">
+                    Crafted Energy.
+                </h1>
+                <p class="text-xl sm:text-2xl text-stone-100 mb-10 font-medium">
+                    Simple ingredients, precise methods. Your daily ritual, elevated.
+                </p>
+                <!-- BUTTON: Opens Gifting View (Toggles content visibility) -->
+                <button id="open-gifting-button" class="inline-block px-12 py-4 text-lg font-bold text-brand-dark bg-brand-accent rounded-lg hover:bg-amber-600 transition duration-300 shadow-xl transform hover:scale-[1.03] active:scale-95">
+                    View Gifting
+                </button>
+            </div>
+        </div>
+        
+        <!-- Gifting Hero Content (Hidden by default) -->
+        <div id="gifting-hero-content" class="gifting-hero-bg absolute inset-0 flex items-center justify-center hidden">
+             <!-- Overlay (Darker for image contrast) -->
+            <div class="absolute inset-0 bg-brand-dark/30"></div> 
+            <div class="relative z-10 p-8 max-w-7xl mx-auto flex flex-col md:flex-row items-start justify-between">
+                <div class="md:w-1/2 p-4">
+                    <p class="text-sm font-semibold text-white uppercase mb-2 tracking-widest">Corporate Gifting</p>
+                    <h2 class="text-5xl lg:text-7xl font-extrabold text-white leading-tight mb-6">
+                        Brew joy, gift exquisitely.
+                    </h2>
+                    <p class="text-xl text-stone-100 mb-8 max-w-md">
+                        Celebrate every connection with gifts that warm the heart, from coffee to curated merchandise that delights.
+                    </p>
+                    <button id="gifting-cta" class="inline-block px-8 py-3 text-lg font-bold text-white bg-brand-accent rounded-lg hover:bg-amber-600 transition duration-300 shadow-xl">
+                        Reach Out
+                    </button>
+                </div>
+                 <!-- Gifting Image Container (Mock placement to match the image) -->
+                 <div class="hidden md:block w-1/2">
+                    <img src="https://shoppurplebird.com/cdn/shop/files/Purple_B…bc0-9fb4-e2b472ecdf93.jpg?v=1688731796&width=1500" alt="Curated Coffee Gifts" class="rounded-xl shadow-2xl opacity-0">
+                 </div>
+            </div>
+        </div>
+
+        <!-- Subtle Scroll Indicator -->
+        <div class="absolute bottom-8 flex justify-center w-full scroll-indicator"></div>
+    </section>
+
+    <!-- Content Wrappers for Toggling -->
+    <div id="main-cafe-content">
+        <!-- Menu Preview Section (New, simplified section with CTA to open modal) -->
+        <section id="menu" class="py-20 md:py-32 bg-brand-light">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-bold text-center mb-4 text-brand-dark tracking-tight">Our Favorites</h2>
+                <p class="text-lg text-center text-brand-text mb-12 max-w-2xl mx-auto">A glimpse of the quality and precision we offer every day.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+
+                       <!-- Item 1: Espresso (Single Origin Brew with Coffee Beans Background) --><div class="relative bg-white p-6 rounded-xl shadow-lg transition duration-300 hover:shadow-xl hover:ring-4 ring-brand-accent/50 overflow-hidden">
+                <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('https://www.starbucks.in/assets/icon/Bestseller.webp');"></div>
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-semibold mb-1 text-brand-dark">Single Origin Brew</h3>
+                    <p class="text-brand-text/80 mb-4 text-base">Rotating selection of hand-poured coffee.</p>
+                    <span class="text-xl font-bold text-brand-accent">$4.50</span>
+                </div>
+            </div>
+
+            <!-- Item 2: Seasonal Tart (Vegan Pastry with Pastry Background) --><div class="relative bg-white p-6 rounded-xl shadow-lg transition duration-300 hover:shadow-xl hover:ring-4 ring-brand-accent/50 overflow-hidden">
+                <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('https://www.starbucks.in/assets/icon/Drinks.webp');"></div>
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-semibold mb-1 text-brand-dark">Seasonal Tart</h3>
+                    <p class="text-brand-text/80 mb-4 text-base">Freshly baked vegan and gluten-free pastries.</p>
+                    <span class="text-xl font-bold text-brand-accent">$5.25</span>
+                </div>
+            </div>
+
+            <!-- Item 3: Cold Brew Nitro (Matcha Latte with Cold Brew Background) --><div class="relative bg-white p-6 rounded-xl shadow-lg transition duration-300 hover:shadow-xl hover:ring-4 ring-brand-accent/50 overflow-hidden">
+                <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('https://starbucksstatic.cognizantorderserv.com/Items/Small/111675.png');"></div>
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-semibold mb-1 text-brand-dark">Cold Brew Nitro</h3>
+                    <p class="text-brand-text/80 mb-4 text-base">Infused with nitrogen for a velvety texture.</p>
+                    <span class="text-xl font-bold text-brand-accent">$6.00</span>
+                </div>
+            </div>
+                </div>
+                
+                <div class="text-center mt-16">
+                    <!-- CTA Button opens menu directly -->
+                    <button id="open-menu-cta" class="inline-block px-12 py-4 text-lg font-bold text-white bg-brand-dark rounded-lg hover:bg-stone-800 transition duration-300 shadow-xl transform hover:scale-[1.03] active:scale-95">
+                        View Full Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Story Section -->
+        <section id="story" class="bg-white py-20 md:py-32">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    
+                    <!-- Text content on the left -->
+                    <div class="order-1">
+                        <h2 class="text-4xl font-bold mb-4 text-brand-accent tracking-tight">Our Precision Craft</h2>
+                        <h3 class="text-2xl font-medium mb-6 text-brand-dark">Simple. Sustainable. Focused.</h3>
+                        <p class="mb-6 text-brand-text text-lg leading-relaxed">
+                            We strip away the noise to focus on the essential elements of a perfect beverage. We source beans from micro-lots committed to transparent trade and practice meticulous brewing science to ensure zero waste and maximum flavor extraction.
+                        </p>
+                        <p class="text-brand-text text-lg leading-relaxed">
+                            This isn't just a cafe; it's a laboratory dedicated to the art of the perfect daily ritual. Clean design, clear purpose, and coffee that speaks for itself.
+                        </p>
+                    </div>
+
+                    <!-- Image on the right -->
+                    <div class="order-2">
+                        <img class="w-full h-auto rounded-xl shadow-2xl transition duration-500 hover:scale-[1.01] transform border-l-4 border-brand-accent" src="	https://i0.wp.com/showroomcoffee.com/wp-content/uploads/15A3122-scaled.jpg?fit=1707%2C2560&ssl=1" alt="Clean Roastery View">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action / Visit Us Section -->
+        <section id="contact" class="py-20 md:py-32 bg-brand-light">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-4xl">
+                <h2 class="text-4xl font-bold mb-4 text-brand-dark tracking-tight">Find Our Space</h2>
+                <p class="text-xl text-brand-text mb-16">Located where clean design meets city life.</p>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-8">
+                    <!-- Hours Card -->
+                    <div class="bg-white p-8 rounded-xl shadow-xl flex-1 text-left">
+                        <h3 class="text-xl font-bold mb-3 text-brand-accent flex items-center">
+                            <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.5 13H11v-6h1.5v6zm0-8h-1.5V6h1.5v1z"/></svg>
+                            HOURS
+                        </h3>
+                        <ul class="text-brand-dark space-y-2 font-medium">
+                            <li><span class="font-bold">Mon - Fri:</span> 7:30 AM - 5:00 PM</li>
+                            <li><span class="font-bold">Sat - Sun:</span> 9:00 AM - 3:00 PM</li>
+                        </ul>
+                    </div>
+
+                    <!-- Location Card -->
+                    <div class="bg-white p-8 rounded-xl shadow-xl flex-1 text-left">
+                        <h3 class="text-xl font-bold mb-3 text-brand-accent flex items-center">
+                            <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                            LOCATION
+                        </h3>
+                        <p class="text-brand-dark leading-relaxed font-medium">
+                            404 Foundry St, Innovation District, 90210
+                        </p>
+                        <a href="#contact" class="text-sm text-brand-accent underline hover:text-brand-dark transition duration-300 block mt-3">Map & Directions</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div> <!-- End #main-cafe-content -->
+
+    <!-- NEW: Gifting Page Content (Hidden by default) -->
+    <div id="gifting-section" class="hidden">
+        
+        <!-- Gifting CTA Header (Based on "For all your corporate needs") -->
+        <section class="py-16 md:py-24 bg-gifting-light">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
+                <p class="text-lg font-medium text-gifting-dark mb-4">
+                    From morning fuel to all-day events and gifting moments. Explore our catering options, book the perfect space for your events, and delight your colleagues with our gift cards in just a step.
+                </p>
+            </div>
+        </section>
+
+        <!-- Gifting Options (Grid Layout) -->
+        <section class="py-20 md:py-32 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h3 class="text-3xl font-bold text-gifting-dark mb-12">Gift Cards</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+                    <!-- Card 1: Gift a daily grind -->
+                    <div class="bg-gifting-light p-6 rounded-xl shadow-lg">
+                        <img src="https://placehold.co/400x250/25211e/fcfcf5?text=Signature+Coffee+Gifts" alt="Signature Coffee Gifts" class="w-full h-auto rounded-lg mb-4">
+                        <h4 class="text-xl font-bold text-brand-dark mb-2">Gift a daily grind</h4>
+                        <p class="text-sm text-gifting-dark mb-4">
+                            Take your signature daily grind coffee blends to unique flavors of the world, packaged in exquisite gift hampers that blend your brand's essence with the art of thoughtful gifting.
+                        </p>
+                        <button class="text-sm font-bold text-brand-green border-2 border-brand-green px-4 py-2 rounded-full hover:bg-brand-green hover:text-white transition duration-300">
+                            Explore
+                        </button>
+                    </div>
+
+                    <!-- Card 2: Curated Hampers -->
+                    <div class="bg-gifting-light p-6 rounded-xl shadow-lg">
+                        <img src="https://placehold.co/400x250/006241/fcfcf5?text=Curated+Hampers" alt="Curated Hampers" class="w-full h-auto rounded-lg mb-4">
+                        <h4 class="text-xl font-bold text-brand-dark mb-2">Curated Hampers</h4>
+                        <p class="text-sm text-gifting-dark mb-4">
+                            Imagineable designs for everyone to gift. Hampers that blend your brand's essence with the art of thoughtful gifting.
+                        </p>
+                        <button class="text-sm font-bold text-brand-green border-2 border-brand-green px-4 py-2 rounded-full hover:bg-brand-green hover:text-white transition duration-300">
+                            Know More
+                        </button>
+                    </div>
+
+                    <!-- Card 3: Festive & Limited-Time Picks -->
+                    <div class="bg-gifting-light p-6 rounded-xl shadow-lg">
+                        <img src="https://placehold.co/400x250/f59e0b/25211e?text=Festive+Picks" alt="Festive & Limited-Time Picks" class="w-full h-auto rounded-lg mb-4">
+                        <h4 class="text-xl font-bold text-brand-dark mb-2">Festive & Limited-Time Picks</h4>
+                        <p class="text-sm text-gifting-dark mb-4">
+                            Brew the festive highlights that are as special as the occasion. With designs in warm colors, rich graphics, and a touch of embellishment.
+                        </p>
+                        <button class="text-sm font-bold text-brand-green border-2 border-brand-green px-4 py-2 rounded-full hover:bg-brand-green hover:text-white transition duration-300">
+                            Know More
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Gift Cards Section -->
+        <section class="py-20 md:py-32 bg-gifting-light">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h3 class="text-3xl font-bold text-gifting-dark mb-12">Gift Cards</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    
+                    <!-- Physical Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg flex items-center">
+                        <img src="https://placehold.co/150x100/44403c/fcfcf5?text=Physical+Card" alt="Physical Gift Card" class="w-1/4 rounded-lg mr-4">
+                        <div class="flex-grow">
+                            <h4 class="text-xl font-bold text-brand-dark mb-2">daily gride Physical Cards</h4>
+                            <p class="text-sm text-gifting-dark mb-4">
+                                Give the gift of a delightful coffee experience - the perfect blend of convenience and indulgence.
+                            </p>
+                            <button class="text-sm font-bold text-brand-green px-4 py-2 rounded-full border border-brand-green hover:bg-brand-green hover:text-white transition duration-300">
+                                Contact Us
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- E-Gift Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg flex items-center">
+                        <img src="https://placehold.co/150x100/44403c/fcfcf5?text=E-Card" alt="E-Gift Card" class="w-1/4 rounded-lg mr-4">
+                        <div class="flex-grow">
+                            <h4 class="text-xl font-bold text-brand-dark mb-2">daily grind e-Gift cards</h4>
+                            <p class="text-sm text-gifting-dark mb-4">
+                                Send moments to your colleagues wherever they are. A personal treat to celebrate their favorite daily grind moments with ease.
+                            </p>
+                            <button class="text-sm font-bold text-white bg-brand-green px-4 py-2 rounded-full hover:bg-green-700 transition duration-300">
+                                Order Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events and Experiences Section -->
+        <section class="py-20 md:py-32 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+                    <!-- Experience 1: Coffee Master Program -->
+                    <div class="p-4 rounded-xl shadow-xl border-t-4 border-brand-accent">
+                        <img src="https://placehold.co/400x250/25211e/f59e0b?text=Coffee+Masters" alt="Coffee Master Program" class="w-full h-auto rounded-lg mb-4">
+                        <h4 class="text-xl font-bold text-brand-dark mb-2">Coffee Master Program</h4>
+                        <p class="text-sm text-gifting-dark mb-4">
+                            Take your team on a coffee journey with daily grind experts, exploring beans, roasting, and brewing in depth.
+                        </p>
+                        <button class="text-sm font-bold text-brand-green px-4 py-2 rounded-full border border-brand-green hover:bg-brand-green hover:text-white transition duration-300">
+                            Know More
+                        </button>
+                    </div>
+
+                    <!-- Experience 2: Host at Starbucks -->
+                    <div class="p-4 rounded-xl shadow-xl border-t-4 border-brand-accent">
+                        <img src="https://placehold.co/400x250/25211e/f59e0b?text=Host+Event" alt="Host at Starbucks" class="w-full h-auto rounded-lg mb-4">
+                        <h4 class="text-xl font-bold text-brand-dark mb-2">Host at daily grind </h4>
+                        <p class="text-sm text-gifting-dark mb-4">
+                            Looking for a warm, vibrant space to bring people together? Host a corporate meeting or casual event at one of our beautiful stores.
+                        </p>
+                        <button class="text-sm font-bold text-brand-green px-4 py-2 rounded-full border border-brand-green hover:bg-brand-green hover:text-white transition duration-300">
+                            Know More
+                        </button>
+                    </div>
+
+                    <!-- Experience 3: Hands-on Coffee Workshops -->
+                    <div class="p-4 rounded-xl shadow-xl border-t-4 border-brand-accent">
+                        <img src="https://placehold.co/400x250/25211e/f59e0b?text=Workshop" alt="Hands-on Coffee Workshops" class="w-full h-auto rounded-lg mb-4">
+                        <h4 class="text-xl font-bold text-brand-dark mb-2">Hands-on Coffee Workshops</h4>
+                        <p class="text-sm text-gifting-dark mb-4">
+                            A sensory coffee journey with tasting, intricate milk frothing, and brewing basics that can be done at your location or ours.
+                        </p>
+                        <button class="text-sm font-bold text-brand-green px-4 py-2 rounded-full border border-brand-green hover:bg-brand-green hover:text-white transition duration-300">
+                            Know More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: Footer for Gifting View (Replaces scroll indicator if needed) -->
+        <section class="py-12 bg-gifting-dark text-center">
+            <button id="back-to-cafe-button" class="inline-block px-8 py-3 text-lg font-bold text-brand-dark bg-brand-light rounded-lg hover:bg-stone-200 transition duration-300 shadow-xl">
+                &larr; Back to Cafe Home
+            </button>
+        </section>
+
+    </div> <!-- End #gifting-section -->
+
+    <!-- Footer (Dark Contrast - Shared) -->
+    <footer id="shared-footer" class="bg-brand-dark text-stone-300 py-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            <p>&copy; 2025 The Daily Grind. Minimalist Coffee Co.</p>
+            <div class="mt-4 space-x-4">
+                <a href="#" class="hover:text-brand-accent transition duration-300">Sustainability</a>
+                <a href="#" class="hover:text-brand-accent transition duration-300">FAQ</a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals remain the same -->
+    <!-- 2. Full-Screen Menu Modal (ORDER INTERFACE - Detailed Grid) -->
+    <div id="full-menu-modal" class="fixed inset-0 z-[100] bg-white overflow-y-auto modal-exit hidden">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-0 min-h-screen flex flex-col">
+            
+            <!-- Fixed Header Section: Title, Location, Tabs -->
+            <div class="sticky top-0 bg-white z-50 pt-8 pb-4 border-b border-gray-200">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-4xl font-extrabold text-brand-dark tracking-tight">Order Ahead</h2>
+                    <button id="close-menu-modal" class="p-3 rounded-full bg-stone-100 hover:bg-stone-200 transition duration-300 shadow-md">
+                        <svg class="w-6 h-6 text-brand-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Location / Time Mock -->
+                <div class="flex items-center space-x-4 mb-6 text-sm font-medium text-brand-text">
+                    <div class="flex items-center space-x-1">
+                        <svg class="w-4 h-4 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0L6.343 16.657A8 8 0 1117.657 16.657z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span>404 Foundry St</span>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <svg class="w-4 h-4 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Ready in 15 min</span>
+                    </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div id="category-tabs" class="flex overflow-x-auto space-x-4 pb-2 whitespace-nowrap scrollbar-hide">
+                    <!-- Tabs will be rendered by JS, starting with 'Drinks' active -->
+                </div>
+            </div>
+
+            <!-- Scrollable Menu Content -->
+            <div class="flex-grow pt-4 pb-28">
+                <div id="menu-content-area">
+                    <!-- Products will be rendered here by JS -->
+                    <h3 class="text-3xl font-extrabold text-brand-dark mb-6 tracking-tight" id="menu-category-title">Drinks</h3>
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                        <!-- Individual product cards go here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fixed Footer Section: Cart Summary (UPDATED) -->
+            <div id="cart-summary-footer" class="fixed bottom-0 left-0 right-0 z-50 bg-brand-dark shadow-2xl border-t border-brand-accent/50 p-4 hidden">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center max-w-7xl">
+                    
+                    <!-- Display Total Price and Item Count Here -->
+                    <p class="text-xl font-bold text-white">
+                        <span id="cart-count-footer">0 Items &bull; <span class="text-brand-accent">$0.00</span></span>
+                    </p>
+
+                    <!-- Button text changed to "Order Now" -->
+                    <button id="checkout-button" class="inline-flex items-center px-8 py-3 text-lg font-bold text-brand-dark bg-brand-accent rounded-lg hover:bg-amber-600 transition duration-300 shadow-xl transform hover:scale-[1.03] active:scale-95 disabled:bg-gray-400">
+                        Order Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 3. Full-Screen AUTH Modal (Simulated Login) -->
+    <div id="auth-modal" class="fixed inset-0 z-[110] bg-brand-light/95 backdrop-blur-sm overflow-y-auto modal-exit hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white w-full max-w-lg rounded-xl shadow-2xl p-8 relative">
+                
+                <!-- Close Button -->
+                <button id="close-auth-modal" class="absolute top-4 right-4 p-2 rounded-full bg-stone-100 hover:bg-stone-200 transition duration-300">
+                    <svg class="w-6 h-6 text-brand-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+
+                <h2 id="auth-title" class="text-4xl font-extrabold text-brand-dark mb-2 tracking-tight border-b-4 border-brand-accent pb-2">Login</h2>
+                <p class="text-lg text-brand-text mb-6">Access exclusive mock member rewards and online ordering.</p>
+                
+                <p id="auth-error-message" class="text-red-600 font-medium mb-4 hidden">An error occurred.</p>
+
+                <!-- Login Form -->
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-brand-text">Email Address</label>
+                        <input type="email" id="login-email" name="email" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-brand-accent focus:border-brand-accent">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-brand-text">Password</label>
+                        <input type="password" id="login-password" name="password" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-brand-accent focus:border-brand-accent">
+                    </div>
+                    <button type="submit" class="w-full px-4 py-3 text-lg font-bold text-white bg-brand-dark rounded-lg hover:bg-stone-800 transition duration-300 shadow-lg">
+                        Login
+                    </button>
+                </form>
+
+                <!-- Signup Form (Hidden by default) -->
+                <form id="signup-form" class="space-y-4 hidden">
+                    <div>
+                        <label for="signup-email" class="block text-sm font-medium text-brand-text">Email Address</label>
+                        <input type="email" id="signup-email" name="email" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-brand-accent focus:border-brand-accent">
+                    </div>
+                    <div>
+                        <label for="signup-password" class="block text-sm font-medium text-brand-text">Password</label>
+                        <input type="password" id="signup-password" name="password" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-brand-accent focus:border-brand-accent">
+                    </div>
+                    <button type="submit" class="w-full px-4 py-3 text-lg font-bold text-white bg-brand-dark rounded-lg hover:bg-stone-800 transition duration-300 shadow-lg">
+                        Sign Up
+                    </button>
+                </form>
+
+                <!-- Toggle Link -->
+                <div class="mt-6 text-center">
+                    <button id="auth-toggle-button" class="text-sm text-brand-accent hover:text-brand-dark underline transition duration-300">
+                        New user? Create an account.
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 4. Full-Screen Success Modal (New) -->
+    <div id="success-modal" class="fixed inset-0 z-[120] bg-brand-dark/90 backdrop-blur-sm overflow-y-auto modal-exit hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white w-full max-w-sm rounded-xl shadow-2xl p-8 text-center relative">
+                <svg class="w-16 h-16 text-brand-accent mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <h2 class="text-3xl font-extrabold text-brand-dark mb-2">Order Confirmed!</h2>
+                <p class="text-lg text-brand-text mb-6">Your order is being brewed. Ready in 15 mins.</p>
+                <button id="close-success-modal" class="w-full px-4 py-3 text-lg font-bold text-white bg-brand-accent rounded-lg hover:bg-amber-600 transition duration-300 shadow-lg">
+                    Awesome!
+                </button>
+            </div>
+        </div>
+    </div>
+
+ 
+
+<script src="script.js"></script>
+</body>
+</html>
